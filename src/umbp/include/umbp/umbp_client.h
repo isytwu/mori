@@ -138,8 +138,13 @@ class IUMBPClient {
   virtual size_t BatchPrefetch(const std::vector<std::string>& /*keys*/) { return 0; }
 
   /// Recency hint for objects the caller served from a faster cache of its
-  /// own, so never read here: counted as just used, as a read would be, but
-  /// nothing is read or leased, and keys not stored are skipped.  This node's
+  /// own, so never read here, or is about to read after looking them up:
+  /// counted as just used, as a read would be, but nothing is read or leased,
+  /// and keys not stored are skipped.  Lookups (BatchExists*) change nothing, so
+  /// a caller that wants what it found to survive until its load touches
+  /// exactly the keys it will load, and compares the count with the keys it
+  /// passed: a shortfall means some are gone (or the medium keeps no order),
+  /// and a lookup says which.  This node's
   /// paged media move them in the order given, the last ending up the most
   /// recent, and its SSD tier counts them as just accessed.  In the master
   /// eviction modes the master also hears of them, wherever they are placed,
