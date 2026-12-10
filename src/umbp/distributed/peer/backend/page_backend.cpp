@@ -947,6 +947,31 @@ size_t PageBackend::Touch(const std::vector<std::string>& keys) {
   return held.size();
 }
 
+size_t PageBackend::Demote(const std::vector<std::string>& keys) {
+  if (keys.empty()) return 0;
+  // As Touch: only the LRU position changes.
+  std::shared_lock<std::shared_mutex> lock(mutex_);
+  if (!track_eviction_order_) return 0;
+  std::vector<std::pair<const std::string*, OwnedSlot*>> held;
+  held.reserve(keys.size());
+  for (const auto& key : keys) {
+    auto it = owned_.find(key);
+    if (it != owned_.end()) held.emplace_back(&key, &it->second);
+  }
+  if (held.empty()) return 0;
+  std::lock_guard<std::mutex> lru_lock(lru_mutex_);
+  for (auto& [key, slot] : held) {
+    if (slot->in_lru) {
+      lru_.splice(lru_.end(), lru_, slot->lru_it);
+    } else {
+      lru_.push_back(*key);
+      slot->lru_it = std::prev(lru_.end());
+      slot->in_lru = true;
+    }
+  }
+  return held.size();
+}
+
 std::vector<bool> PageBackend::Lease(const std::vector<std::string>& keys,
                                      std::chrono::milliseconds ttl) {
   std::vector<bool> found(keys.size(), false);

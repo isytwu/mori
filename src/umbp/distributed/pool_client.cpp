@@ -5704,6 +5704,11 @@ size_t PoolClient::BatchTouch(const std::vector<std::string>& keys) {
   return default_pool_->BatchTouch(keys);
 }
 
+size_t PoolClient::BatchDemote(const std::vector<std::string>& keys) {
+  if (!initialized_ || keys.empty() || default_pool_ == nullptr) return 0;
+  return default_pool_->BatchDemote(keys);
+}
+
 size_t PoolClient::BatchRemove(const std::vector<std::string>& keys) {
   if (!initialized_ || keys.empty() || default_pool_ == nullptr || master_client_) return 0;
   size_t freed = 0;

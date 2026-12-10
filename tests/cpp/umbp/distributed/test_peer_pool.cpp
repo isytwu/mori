@@ -1652,6 +1652,27 @@ TEST(PeerPoolLocalEviction, TouchedKeysOutliveColderOnesInTheOrderGiven) {
   EXPECT_EQ(pool.LocalEvictionStats().keys, 4u);
 }
 
+TEST(PeerPoolLocalEviction, DemotedKeysGoBeforeOlderOnes) {
+  LocalCopyEngine engine;
+  BackendRegistry registry;
+  RegisterPageBackend(&registry, &engine, "dram", TierType::DRAM, kHostPage, 10);
+  PeerPool pool(&registry, MakeSingleBackendPolicy(), &engine);
+  ASSERT_TRUE(pool.EnableLocalEviction(registry.BackendId(registry.Get("dram")), 0.9, 0.5));
+
+  for (int i = 0; i < 8; ++i) CommitKey(&pool, "k" + std::to_string(i));
+  // Now held in the caller's own cache, so the newest are worth the least.
+  EXPECT_EQ(pool.BatchDemote({"k6", "k7", "missing"}), 2u);
+  CommitKey(&pool, "k8");
+
+  // k7 and k6 go first, then the oldest.
+  auto* dram = registry.Get("dram");
+  ASSERT_TRUE(WaitUntil([&] { return dram->OwnedKeyCount() <= 5; }));
+  std::this_thread::sleep_for(std::chrono::milliseconds(20));
+  EXPECT_EQ(dram->OwnedKeyCount(), 5u);
+  for (int i : {0, 1, 6, 7}) EXPECT_FALSE(dram->Contains("k" + std::to_string(i))) << i;
+  for (int i : {2, 3, 4, 5, 8}) EXPECT_TRUE(dram->Contains("k" + std::to_string(i))) << i;
+}
+
 // Force the legal interleaving between containment and lease acquisition.
 class EvictBeforeLookupLease final : public PageBackend {
  public:

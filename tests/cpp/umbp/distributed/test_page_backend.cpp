@@ -1358,6 +1358,34 @@ TEST(PageBackendTouch, DoesNothingUntilTheOrderIsTracked) {
   EXPECT_EQ(backend->Touch({"a"}), 0u);
 }
 
+TEST(PageBackendDemote, MovesKeysToTheOldEndWithoutDroppingThem) {
+  auto backend = MakeOrderedBackend();
+  PutKey(*backend, "a");
+  PutKey(*backend, "b");
+  PutKey(*backend, "c");
+  EXPECT_EQ(backend->Demote({"c", "missing"}), 1u);
+  EXPECT_EQ(OfferedOrder(*backend), (std::vector<std::string>{"c", "a", "b"}));
+  EXPECT_TRUE(backend->BatchContains({"c"}).front());
+  // A touch moves it back.
+  EXPECT_EQ(backend->Touch({"c"}), 1u);
+  EXPECT_EQ(OfferedOrder(*backend), (std::vector<std::string>{"a", "b", "c"}));
+}
+
+TEST(PageBackendDemote, TheLastGivenIsOfferedFirst) {
+  auto backend = MakeOrderedBackend();
+  PutKey(*backend, "a");
+  PutKey(*backend, "b");
+  PutKey(*backend, "c");
+  EXPECT_EQ(backend->Demote({"b", "c"}), 2u);
+  EXPECT_EQ(OfferedOrder(*backend), (std::vector<std::string>{"c", "b", "a"}));
+}
+
+TEST(PageBackendDemote, DoesNothingUntilTheOrderIsTracked) {
+  auto backend = MakeAllocator();
+  PutKey(*backend, "a");
+  EXPECT_EQ(backend->Demote({"a"}), 0u);
+}
+
 TEST(PageBackendLease, FencesEvictionWithoutMovingRecency) {
   auto backend = MakeOrderedBackend(std::chrono::milliseconds{1});
   PutKey(*backend, "a");

@@ -376,6 +376,8 @@ void RegisterMoriUmbp(py::module_& m) {
            py::call_guard<py::gil_scoped_release>())
       .def("batch_touch", &IUMBPClient::BatchTouch, py::arg("keys"),
            py::call_guard<py::gil_scoped_release>())
+      .def("batch_demote", &IUMBPClient::BatchDemote, py::arg("keys"),
+           py::call_guard<py::gil_scoped_release>())
       .def("batch_remove", &IUMBPClient::BatchRemove, py::arg("keys"),
            py::call_guard<py::gil_scoped_release>())
       .def("clear", &IUMBPClient::Clear, py::call_guard<py::gil_scoped_release>())

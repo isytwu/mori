@@ -212,6 +212,10 @@ class PeerPool {
   // Returns the number of (medium, key) copies touched.
   size_t BatchTouch(const std::vector<std::string>& keys);
 
+  // A caller's old-end hint (IUMBPClient::BatchDemote), passed to every medium
+  // that holds the keys.  Returns the number of (medium, key) copies moved.
+  size_t BatchDemote(const std::vector<std::string>& keys);
+
   // After a remote reader's copy: is each (backend, key, generation) it was
   // resolved against still the copy here?  False when the backend is gone or
   // the copy was freed or replaced since, so the reader drops what it read.

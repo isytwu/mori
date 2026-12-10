@@ -328,6 +328,9 @@ class PageBackend : public MediumBackend {
   // Moves held keys to the recent end of the order, as a read would, without
   // the read's lease.  0 until TrackEvictionOrder().
   size_t Touch(const std::vector<std::string>& keys) override;
+  // Moves held keys to the old end of the order, first in line for eviction.
+  // 0 until TrackEvictionOrder().
+  size_t Demote(const std::vector<std::string>& keys) override;
   std::vector<bool> Lease(const std::vector<std::string>& keys,
                           std::chrono::milliseconds ttl) override;
 

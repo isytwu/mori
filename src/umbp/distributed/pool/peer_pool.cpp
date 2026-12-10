@@ -1478,6 +1478,16 @@ size_t PeerPool::BatchTouch(const std::vector<std::string>& keys) {
   return touched;
 }
 
+size_t PeerPool::BatchDemote(const std::vector<std::string>& keys) {
+  std::shared_lock<std::shared_mutex> lifecycle_lock(lifecycle_mutex_);
+  if (keys.empty() || backends_ == nullptr) return 0;
+  // The access index that watermark offload picks from is left alone: a
+  // demoted key is still worth a lower tier's room once evicted here.
+  size_t demoted = 0;
+  for (auto* backend : backends_->All()) demoted += backend->Demote(keys);
+  return demoted;
+}
+
 void PeerPool::RepairAfterDropLocked(const std::string& key) {
   auto draining = draining_sources_.find(key);
   if (draining != draining_sources_.end()) {

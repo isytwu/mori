@@ -160,6 +160,14 @@ class IUMBPClient {
   /// `master` mode), or from an older server.
   virtual size_t BatchTouch(const std::vector<std::string>& /*keys*/) { return 0; }
 
+  /// The opposite hint: objects the caller now holds in a faster cache of its
+  /// own, and will read from there while it keeps them.  This node's paged
+  /// media move them to the old end of their eviction order, so they go first
+  /// when room is needed, but nothing is dropped: a later BatchTouch or read
+  /// moves them back.  Returns the copies moved on this node: 0 where no medium
+  /// here keeps an order, or from an older server.
+  virtual size_t BatchDemote(const std::vector<std::string>& /*keys*/) { return 0; }
+
   /// Drop objects the caller knows it will never read again, so they stop
   /// taking capacity from ones it will: every copy on this node's media, and
   /// only without a master, whose index would still name them.  Best effort:

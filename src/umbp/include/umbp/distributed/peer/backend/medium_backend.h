@@ -349,6 +349,11 @@ class MediumBackend : public MetricSource {
   // counted each time; a medium that keeps no order returns 0.
   virtual size_t Touch(const std::vector<std::string>& /*keys*/) { return 0; }
 
+  // The reverse of Touch: move held keys to the old end of the order, the
+  // first a later eviction takes.  Nothing is dropped and no lease changes.
+  // Returns how many are held here; a medium that keeps no order returns 0.
+  virtual size_t Demote(const std::vector<std::string>& /*keys*/) { return 0; }
+
   // Keep these keys from eviction until `ttl` from now, leaving their recency
   // alone: a client looked them up and loads some of them next.  A medium that
   // keeps no leases renews their recency instead.

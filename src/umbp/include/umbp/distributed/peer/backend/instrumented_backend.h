@@ -117,6 +117,7 @@ class InstrumentedBackend final : public MediumBackend {
   }
   bool OwnsEvictionOrder() const override { return inner_->OwnsEvictionOrder(); }
   size_t Touch(const std::vector<std::string>& keys) override { return inner_->Touch(keys); }
+  size_t Demote(const std::vector<std::string>& keys) override { return inner_->Demote(keys); }
   std::vector<bool> Lease(const std::vector<std::string>& keys,
                           std::chrono::milliseconds ttl) override {
     return inner_->Lease(keys, ttl);
